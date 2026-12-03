@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeReturn | Missing Persons Registry & Search Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        amberAlert: '#d97706',
+                        urgentRed: '#dc2626',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Print Styles for Missing Person Flyer Generation */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-poster-area, #printable-poster-area * {
+                visibility: visible;
+            }
+            #printable-poster-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 20px;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Top Emergency Banner -->
+    <div class="bg-red-700 text-white text-xs sm:text-sm py-2 px-4 text-center font-medium flex flex-wrap items-center justify-center gap-2 no-print">
+        <span class="inline-flex items-center gap-1.5 bg-red-900/60 px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Emergency Notice
+        </span>
+        <span>If you have an immediate sighting or someone is in imminent danger, call Emergency Services (999 / 112 / 911) immediately.</span>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+                    <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-md">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl tracking-tight text-navy-900 block leading-none">SafeReturn</span>
+                        <span class="text-[11px] font-medium text-slate-500 tracking-wider uppercase">Missing Persons Registry</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <button onclick="navigateTo('home')" data-nav="home" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-navy-900 bg-slate-100 transition">Home</button>
+                    <button onclick="navigateTo('search')" data-nav="search" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-50 transition">Search Database</button>
+                    <button onclick="navigateTo('report')" data-nav="report" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-50 transition">Report Missing</button>
+                    <button onclick="navigateTo('tip')" data-nav="tip" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-50 transition">Submit a Tip</button>
+                    <button onclick="navigateTo('resources')" data-nav="resources" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-50 transition">Resources & Support</button>
+                </nav>
+
+                <!-- Right Utility Buttons -->
+                <div class="hidden sm:flex items-center gap-2">
+                    <button onclick="navigateTo('agency')" data-nav="agency" class="nav-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
+                        <i data-lucide="badge-check" class="w-4 h-4 text-blue-600"></i>
+                        <span>Agency Portal</span>
+                        <span id="pending-badge" class="ml-1 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">2</span>
+                    </button>
+                    <button onclick="navigateTo('report')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Register Case</span>
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center lg:hidden">
+                    <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-100">Home</button>
+            <button onclick="navigateTo('search'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-100">Search Database</button>
+            <button onclick="navigateTo('report'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-100">Report a Missing Person</button>
+            <button onclick="navigateTo('tip'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-100">Submit Anonymous Tip</button>
+            <button onclick="navigateTo('resources'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-slate-800 hover:bg-slate-100">Resources & Support</button>
+            <button onclick="navigateTo('agency'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-blue-700 bg-blue-50">For Agencies & Partners (Verification Queue)</button>
+        </div>
+    </header>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow">
+
+        <!-- ========================================== -->
+        <!-- SECTION 1: HOME VIEW                       -->
+        <!-- ========================================== -->
+        <section id="view-home" class="view-section">
+            <!-- Hero Section with Urgent Search -->
+            <div class="bg-navy-900 text-white relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+                    <div class="max-w-3xl mx-auto text-center">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-6">
+                            <i data-lucide="radio" class="w-3.5 h-3.5 animate-pulse"></i>
+                            <span>Verified Law Enforcement & Community Network</span>
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 leading-tight">
+                            Every Second Counts.<br class="hidden sm:inline" /> Help Bring Them Home.
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
+                            Search verified missing person records, generate printable community flyers, or submit anonymous tips directly to investigating authorities.
+                        </p>
+
+                        <!-- Urgent Search Bar -->
+                        <div class="bg-white p-2 rounded-2xl shadow-xl flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto">
+                            <div class="flex-grow flex items-center px-3 py-2 bg-slate-50 rounded-xl border border-slate-200 focus-within:border-blue-500 focus-within:bg-white transition">
+                                <i data-lucide="search" class="w-5 h-5 text-slate-400 mr-2.5 shrink-0"></i>
+                                <input id="hero-search-input" type="text" placeholder="Search by name, city, or Case ID (e.g., SR-2026-841)..." class="w-full bg-transparent text-slate-900 placeholder-slate-400 text-sm focus:outline-none" onkeyup="if(event.key==='Enter') executeHeroSearch()">
+                            </div>
+                            <button onclick="executeHeroSearch()" class="px-6 py-3 bg-navy-900 hover:bg-navy-800 text-white font-semibold rounded-xl text-sm transition flex items-center justify-center gap-2 shrink-0">
+                                <span>Search Registry</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Quick Action Pills -->
+                        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="navigateTo('report')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-md transition">
+                                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                                <span>Report a Missing Person</span>
+                            </button>
+                            <button onclick="navigateTo('tip')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-semibold transition">
+                                <i data-lucide="eye" class="w-4 h-4 text-amber-400"></i>
+                                <span>Submit a Sighting / Tip</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Stats Strip -->
+            <div class="bg-white border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                        <div>
+                            <div id="stat-active" class="text-2xl sm:text-3xl font-display font-extrabold text-navy-900">6</div>
+                            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mt-1">Active Public Cases</div>
+                        </div>
+                        <div>
+                            <div id="stat-urgent" class="text-2xl sm:text-3xl font-display font-extrabold text-red-600">3</div>
+                            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mt-1">High-Priority / Vulnerable</div>
+                        </div>
+                        <div>
+                            <div id="stat-resolved" class="text-2xl sm:text-3xl font-display font-extrabold text-emerald-600">142</div>
+                            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mt-1">Safely Located (YTD)</div>
+                        </div>
+                        <div>
+                            <div id="stat-tips" class="text-2xl sm:text-3xl font-display font-extrabold text-blue-600">28</div>
+                            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mt-1">Verified Tips This Week</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured High-Priority Alerts -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 text-red-600 font-bold text-xs uppercase tracking-wider mb-1">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i> Urgent Community Appeal
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">High-Priority & Vulnerable Alerts</h2>
+                    </div>
+                    <button onclick="navigateTo('search')" class="text-sm font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                        <span>View All Active Cases</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Urgent Cards Grid -->
+                <div id="home-urgent-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Recent Sightings & Found Updates -->
+            <div class="bg-slate-100 border-t border-slate-200 py-12">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Recent Resolution Banner -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase tracking-wider mb-3">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Recent Safe Recoveries & Privacy Protocol
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-navy-900 mb-2">Post-Resolution Data Protection</h3>
+                            <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                                Once a missing person is safely located and verified by law enforcement, their full name, photographs, and last-seen coordinates are immediately archived and scrubbed from public search results to protect their privacy and dignity.
+                            </p>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                                            <i data-lucide="check" class="w-4 h-4"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-900">Case #SR-2026-819 (Dublin, IE)</div>
+                                            <div class="text-xs text-slate-500">Located safe after community tip • Public profile archived</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Resolved</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                                            <i data-lucide="check" class="w-4 h-4"></i>
+                                        </span>
+                                        <div>
+                                            <div class="text-sm font-bold text-slate-900">Case #SR-2026-794 (Galway, IE)</div>
+                                            <div class="text-xs text-slate-500">Reunited with family • Personal records purged from public index</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Resolved</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 48-Hour Rapid Checklist Card -->
+                        <div class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-4">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <h3 class="font-display text-xl font-bold mb-2">First 24–48 Hours Action Guide</h3>
+                                <p class="text-slate-300 text-sm mb-4">
+                                    There is no waiting period to report a missing person. Follow our step-by-step protocol immediately.
+                                </p>
+                                <ul class="space-y-2.5 text-sm text-slate-200 mb-6">
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                                        <span>File an official police report & obtain a Pulse / Crime Reference ID.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                                        <span>Gather clear, recent headshots and clothing descriptions.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                                        <span>Register here to generate high-contrast printable posters.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <button onclick="navigateTo('resources')" class="w-full py-2.5 px-4 rounded-xl bg-white text-navy-900 font-semibold text-sm hover:bg-slate-100 transition">
+                                Read Full Support Guide
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2: SEARCH DATABASE                 -->
+        <!-- ========================================== -->
+        <section id="view-search" class="view-section hidden">
+            <div class="bg-white border-b border-slate-200 py-8">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">Missing Persons Search Database</h1>
+                            <p class="text-slate-600 text-sm mt-1">Filter verified active cases by demographics, physical attributes, or last-seen location.</p>
+                        </div>
+                        <!-- View Toggle: Grid vs Interactive Map -->
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+                            <button id="btn-view-grid" onclick="setSearchDisplayMode('grid')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy-900 shadow-sm flex items-center gap-1.5 transition">
+                                <i data-lucide="layout-grid" class="w-4 h-4"></i> Grid View
+                            </button>
+                            <button id="btn-view-map" onclick="setSearchDisplayMode('map')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900 flex items-center gap-1.5 transition">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i> Map View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- Advanced Filter Sidebar -->
+                    <aside class="w-full lg:w-72 shrink-0">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm sticky top-24">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="font-display font-bold text-base text-navy-900 flex items-center gap-2">
+                                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i> Filters
+                                </h2>
+                                <button onclick="resetFilters()" class="text-xs font-medium text-blue-600 hover:underline">Reset All</button>
+                            </div>
+
+                            <div class="space-y-4">
+                                <!-- Keyword / Case ID -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Name, Location, or Case ID</label>
+                                    <input type="text" id="filter-keyword" oninput="applyFilters()" placeholder="e.g., Liam, Cork, SR-2026..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-blue-500">
+                                </div>
+
+                                <!-- Alert Priority / Status -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alert Classification</label>
+                                    <select id="filter-status" onchange="applyFilters()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-500">
+                                        <option value="all">All Active Cases</option>
+                                        <option value="Urgent / Vulnerable">Urgent / Vulnerable Adult or Child</option>
+                                        <option value="Amber Alert">Amber Alert (Child Abduction)</option>
+                                        <option value="Active Investigation">Standard Active Investigation</option>
+                                    </select>
+                                </div>
+
+                                <!-- Gender -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
+                                    <select id="filter-gender" onchange="applyFilters()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-500">
+                                        <option value="all">Any Gender</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Non-Binary">Non-Binary</option>
+                                    </select>
+                                </div>
+
+                                <!-- Age Group -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Age Range</label>
+                                    <select id="filter-age" onchange="applyFilters()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-500">
+                                        <option value="all">All Ages</option>
+                                        <option value="minor">Under 18 (Minor)</option>
+                                        <option value="adult">18 – 64 (Adult)</option>
+                                        <option value="senior">65+ (Senior / Dementia Risk)</option>
+                                    </select>
+                                </div>
+
+                                <!-- Hair Color -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Hair Color</label>
+                                    <select id="filter-hair" onchange="applyFilters()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-500">
+                                        <option value="all">Any Hair Color</option>
+                                        <option value="Brown">Brown</option>
+                                        <option value="Black">Black</option>
+                                        <option value="Blonde">Blonde</option>
+                                        <option value="Red">Red / Auburn</option>
+                                        <option value="Grey">Grey / White</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Subscribe to Alert Box -->
+                            <div class="mt-6 pt-5 border-t border-slate-200">
+                                <p class="text-xs font-semibold text-slate-800 mb-1">Regional Alert Subscription</p>
+                                <p class="text-[11px] text-slate-500 mb-2">Receive SMS/Email alerts when new verified cases are posted in your area.</p>
+                                <div class="flex gap-1.5">
+                                    <input type="email" id="alert-sub-email" placeholder="you@example.com" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs">
+                                    <button onclick="subscribeAlerts()" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800 shrink-0">Join</button>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Main Results Container -->
+                    <div class="flex-grow">
+                        <div class="flex items-center justify-between mb-4">
+                            <p class="text-sm text-slate-600">Showing <span id="results-count" class="font-bold text-navy-900">0</span> verified active cases</p>
+                            <div class="text-xs text-slate-500 flex items-center gap-1">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> All listed cases verified by Law Enforcement
+                            </div>
+                        </div>
+
+                        <!-- Grid Results -->
+                        <div id="search-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Interactive Schematic Map View (Hidden by default) -->
+                        <div id="search-results-map" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
+                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Last-Seen Geographic Pin Clusters</span>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span> Urgent / Amber</span>
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Active Case</span>
+                                </div>
+                            </div>
+                            <!-- Stylized Interactive Vector Map -->
+                            <div class="relative w-full h-[460px] bg-slate-100 rounded-xl overflow-hidden border border-slate-200 select-none" id="interactive-map-canvas">
+                                <!-- SVG Coastline / Grid Backdrop -->
+                                <svg class="w-full h-full opacity-40" viewBox="0 0 800 500" preserveAspectRatio="none">
+                                    <defs>
+                                        <pattern id="mapgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="0.7"/>
+                                        </pattern>
+                                    </defs>
+                                    <rect width="100%" height="100%" fill="url(#mapgrid)" />
+                                    <!-- Abstract landmass & river paths -->
+                                    <path d="M 180,40 Q 350,20 520,70 T 680,220 Q 650,390 480,450 T 200,410 Q 120,280 180,40 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="3"/>
+                                    <path d="M 220,180 Q 400,210 610,160" fill="none" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+                                    <path d="M 380,60 Q 360,250 410,430" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,6"/>
+                                </svg>
+                                <!-- Dynamic Pins Container -->
+                                <div id="map-pins-layer" class="absolute inset-0"></div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-3">Click any map pin to inspect the full case file or submit a sighting near that coordinate.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 3: REPORT A MISSING PERSON         -->
+        <!-- ========================================== -->
+        <section id="view-report" class="view-section hidden">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="mb-8">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full mb-2">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> Verified Registration Portal
+                    </span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">Register a Missing Person</h1>
+                    <p class="text-slate-600 text-sm mt-1">
+                        To prevent stalking, domestic abuse, or false reports, all submissions enter a Law Enforcement Verification Queue prior to public publication.
+                    </p>
+                </div>
+
+                <!-- Step Progress Bar -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 mb-6 shadow-sm">
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <div id="step-ind-1" class="step-indicator">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-navy-900 text-white font-bold text-xs flex items-center justify-center mb-1">1</div>
+                            <div class="text-xs font-semibold text-navy-900">Verification</div>
+                        </div>
+                        <div id="step-ind-2" class="step-indicator opacity-50">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center mb-1">2</div>
+                            <div class="text-xs font-semibold text-slate-700">Person Details</div>
+                        </div>
+                        <div id="step-ind-3" class="step-indicator opacity-50">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center mb-1">3</div>
+                            <div class="text-xs font-semibold text-slate-700">Disappearance</div>
+                        </div>
+                        <div id="step-ind-4" class="step-indicator opacity-50">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center mb-1">4</div>
+                            <div class="text-xs font-semibold text-slate-700">Review & Submit</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registration Multi-Step Form -->
+                <form id="missing-report-form" onsubmit="submitMissingReport(event)" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                    
+                    <!-- STEP 1: Reporter & Police Verification -->
+                    <div id="form-step-1" class="form-step space-y-5">
+                        <h2 class="font-display text-lg font-bold text-navy-900 border-b border-slate-100 pb-3">Step 1: Reporter & Official Police Reference</h2>
+                        
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 flex items-start gap-3">
+                            <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold mb-1">Anti-Abuse & Verification Policy</p>
+                                <p>You must have already contacted local law enforcement. Providing an official Police Incident / Pulse Number allows our verification team to approve your listing rapidly.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Police Agency / Station Name *</label>
+                                <input type="text" id="rep-agency" required placeholder="e.g., An Garda Síochána - Lucan Station" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Official Police Case / Pulse ID *</label>
+                                <input type="text" id="rep-police-id" required placeholder="e.g., PULSE-994821" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Your Full Name (Kept Confidential) *</label>
+                                <input type="text" id="rep-reporter-name" required placeholder="Jane Doe" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Relationship to Missing Person *</label>
+                                <select id="rep-relationship" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-500">
+                                    <option value="Parent / Legal Guardian">Parent / Legal Guardian</option>
+                                    <option value="Spouse / Partner">Spouse / Partner</option>
+                                    <option value="Sibling / Family Member">Sibling / Family Member</option>
+                                    <option value="Law Enforcement Officer">Law Enforcement Officer</option>
+                                    <option value="Caregiver / Social Worker">Caregiver / Social Worker</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Reporter Contact Email or Phone (For Case Coordinator Only) *</label>
+                            <input type="text" id="rep-contact" required placeholder="phone or email for verification callback" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+
+                        <div class="pt-4 flex justify-end">
+                            <button type="button" onclick="goToReportStep(2)" class="px-6 py-2.5 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-sm font-semibold transition inline-flex items-center gap-2">
+                                <span>Next: Person Details</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Missing Person Details -->
+                    <div id="form-step-2" class="form-step hidden space-y-5">
+                        <h2 class="font-display text-lg font-bold text-navy-900 border-b border-slate-100 pb-3">Step 2: Missing Person Identity & Physical Traits</h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name of Missing Person *</label>
+                                <input type="text" id="rep-person-name" required placeholder="Full Legal Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Age *</label>
+                                <input type="number" id="rep-age" required min="0" max="120" placeholder="e.g., 28" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Gender *</label>
+                                <select id="rep-gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                    <option value="Female">Female</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Non-Binary">Non-Binary</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Height *</label>
+                                <input type="text" id="rep-height" required placeholder="e.g., 5'8&quot; (173 cm)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hair Color *</label>
+                                <select id="rep-hair" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                    <option value="Brown">Brown</option>
+                                    <option value="Black">Black</option>
+                                    <option value="Blonde">Blonde</option>
+                                    <option value="Red">Red / Auburn</option>
+                                    <option value="Grey">Grey / White</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Eye Color</label>
+                                <input type="text" id="rep-eyes" placeholder="e.g., Blue / Hazel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Alert Classification *</label>
+                                <select id="rep-priority" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                    <option value="Active Investigation">Standard Active Investigation</option>
+                                    <option value="Urgent / Vulnerable">Urgent / Vulnerable (Medical/Dementia/Youth)</option>
+                                    <option value="Amber Alert">Amber Alert (Confirmed Child Abduction)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Distinguishing Marks, Tattoos, Scars, or Medical Needs</label>
+                            <textarea id="rep-marks" rows="2" placeholder="e.g., Small scar above left eyebrow, wears silver glasses, requires daily insulin..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                        </div>
+
+                        <div class="pt-4 flex justify-between">
+                            <button type="button" onclick="goToReportStep(1)" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Back</button>
+                            <button type="button" onclick="goToReportStep(3)" class="px-6 py-2.5 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-sm font-semibold transition inline-flex items-center gap-2">
+                                <span>Next: Circumstances</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: Circumstances & Media -->
+                    <div id="form-step-3" class="form-step hidden space-y-5">
+                        <h2 class="font-display text-lg font-bold text-navy-900 border-b border-slate-100 pb-3">Step 3: Circumstances of Disappearance</h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Last Seen Location (City, Area, Landmark) *</label>
+                                <input type="text" id="rep-location" required placeholder="e.g., Lucan Village, Co. Dublin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Date & Approx. Time Last Seen *</label>
+                                <input type="date" id="rep-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Clothing Last Worn *</label>
+                            <input type="text" id="rep-clothing" required placeholder="e.g., Navy waterproof jacket, dark jeans, white Nike trainers" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Circumstances & Context *</label>
+                            <textarea id="rep-circumstances" required rows="3" placeholder="Provide helpful context (e.g., was walking toward bus stop, may be traveling by train, disoriented)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Portrait Photo Selection (Optional URL or Default Avatar)</label>
+                            <input type="url" id="rep-photo" placeholder="https://... (Leave blank to generate a clean silhouette placeholder)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+
+                        <div class="pt-4 flex justify-between">
+                            <button type="button" onclick="goToReportStep(2)" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Back</button>
+                            <button type="button" onclick="goToReportStep(4)" class="px-6 py-2.5 bg-navy-900 hover:bg-navy-800 text-white rounded-xl text-sm font-semibold transition inline-flex items-center gap-2">
+                                <span>Review Submission</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: Review & Consent -->
+                    <div id="form-step-4" class="form-step hidden space-y-5">
+                        <h2 class="font-display text-lg font-bold text-navy-900 border-b border-slate-100 pb-3">Step 4: Review & Legal Consent</h2>
+                        
+                        <div id="review-summary-box" class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-sm space-y-2">
+                            <!-- Populated via JS -->
+                        </div>
+
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+                            <input type="checkbox" id="rep-consent" required class="mt-1 rounded text-blue-600 focus:ring-blue-500">
+                            <span class="text-xs text-slate-700 leading-relaxed">
+                                I certify that the information provided is accurate to the best of my knowledge, an official missing person report has been filed with law enforcement, and I consent to public distribution of this profile once verified by an agency moderator.
+                            </span>
+                        </label>
+
+                        <div class="pt-4 flex justify-between">
+                            <button type="button" onclick="goToReportStep(3)" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Back</button>
+                            <button type="submit" class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold shadow-md transition inline-flex items-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>Submit to Verification Queue</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 4: SUBMIT AN ANONYMOUS TIP         -->
+        <!-- ========================================== -->
+        <section id="view-tip" class="view-section hidden">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="eye" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display text-2xl font-bold text-navy-900">Submit a Sighting or Tip</h1>
+                            <p class="text-xs text-slate-500">100% Anonymous • Encrypted Direct Routing to Case Investigators</p>
+                        </div>
+                    </div>
+
+                    <form id="tip-submission-form" onsubmit="submitTip(event)" class="space-y-4 mt-6">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Select Related Case *</label>
+                            <select id="tip-case-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-500">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Location of Sighting *</label>
+                                <input type="text" id="tip-location" required placeholder="Street, bus route, shop, or town" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Date & Time Seen *</label>
+                                <input type="datetime-local" id="tip-datetime" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Detailed Description of Sighting *</label>
+                            <textarea id="tip-details" required rows="4" placeholder="Describe what the person was wearing, who they were with, direction of travel, or vehicle details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Optional Contact Info (Leave blank to remain completely anonymous)</label>
+                            <input type="text" id="tip-contact" placeholder="Optional phone or email if investigators may follow up" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+                                <i data-lucide="shield" class="w-4 h-4 text-amber-400"></i>
+                                <span>Transmit Tip Securely</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 5: RESOURCES & SUPPORT             -->
+        <!-- ========================================== -->
+        <section id="view-resources" class="view-section hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="max-w-3xl mb-8">
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">Family Resources & Support Directory</h1>
+                    <p class="text-slate-600 text-sm mt-2">Practical checklists, crisis helplines, and prevention protocols for families and communities.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-4">
+                            <i data-lucide="siren" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Immediate Action Checklist</h3>
+                        <ul class="text-sm text-slate-600 space-y-2.5">
+                            <li>• <strong>No 24-Hour Rule:</strong> Report immediately to local police.</li>
+                            <li>• <strong>Preserve Digital Trails:</strong> Do not delete messages or log out of shared devices.</li>
+                            <li>• <strong>Check Local Hospitals:</strong> Contact nearby emergency departments.</li>
+                            <li>• <strong>Designate a Point Person:</strong> Keep one phone line open for police callbacks.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Crisis & Family Counseling</h3>
+                        <p class="text-sm text-slate-600 mb-4">Free, confidential emotional and logistical support for families of missing loved ones.</p>
+                        <div class="space-y-2 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="font-bold text-navy-900">National Missing Persons Helpline</div>
+                                <div class="text-blue-700 font-semibold mt-0.5">1800 442 552 (24/7 Confidential)</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="font-bold text-navy-900">Missing Children Europe Hotline</div>
+                                <div class="text-blue-700 font-semibold mt-0.5">116 000 (Toll-Free Across EU)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Vulnerable Adult & Youth Safety</h3>
+                        <p class="text-sm text-slate-600 mb-3">Proactive measures for individuals living with dementia, autism, or cognitive conditions:</p>
+                        <ul class="text-sm text-slate-600 space-y-2">
+                            <li>• Maintain an updated "Herbert Protocol" profile with medical needs and favorite places.</li>
+                            <li>• Use non-intrusive GPS wearable bands or medical ID bracelets.</li>
+                            <li>• Keep high-resolution portrait photos updated every 6 months.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 6: AGENCY & MODERATION PORTAL      -->
+        <!-- ========================================== -->
+        <section id="view-agency" class="view-section hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full mb-2">
+                            <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Law Enforcement & NGO Moderation Desk
+                        </div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy-900">Verification & Case Management Queue</h1>
+                        <p class="text-slate-600 text-sm mt-1">Verify Police Incident Numbers before publishing cases, review incoming tips, or archive resolved cases.</p>
+                    </div>
+                </div>
+
+                <!-- Pending Verification Queue -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+                    <div class="px-6 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+                        <h2 class="font-display font-bold text-base text-amber-950 flex items-center gap-2">
+                            <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i> Pending Verification Queue (<span id="queue-count">0</span>)
+                        </h2>
+                        <span class="text-xs text-amber-800 font-medium">Requires Police Reference Check</span>
+                    </div>
+                    <div id="agency-pending-list" class="divide-y divide-slate-200">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Incoming Tips Log -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <h2 class="font-display font-bold text-base text-navy-900 flex items-center gap-2">
+                            <i data-lucide="message-square-warning" class="w-4 h-4 text-blue-600"></i> Recent Sighting Tips (<span id="tips-count">0</span>)
+                        </h2>
+                    </div>
+                    <div id="agency-tips-list" class="divide-y divide-slate-200">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Active Public Cases Management (Mark as Found / Archive) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                        <h2 class="font-display font-bold text-base text-navy-900">Active Public Registry (Resolution & Privacy Archival)</h2>
+                    </div>
+                    <div id="agency-active-list" class="divide-y divide-slate-200">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CASE PROFILE & PRINTABLE POSTER     -->
+    <!-- ========================================== -->
+    <div id="case-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-8 border border-slate-200">
+            <!-- Modal Top Action Bar -->
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between no-print">
+                <div class="flex items-center gap-2">
+                    <span id="modal-case-id" class="text-xs font-mono bg-white/15 px-2.5 py-1 rounded-md font-bold">SR-2026-000</span>
+                    <span id="modal-priority-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-600">URGENT</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-navy-950 font-bold text-xs transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Print Missing Flyer (PDF)</span>
+                    </button>
+                    <button onclick="closeCaseModal()" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Poster Content Area -->
+            <div id="printable-poster-area" class="p-6 sm:p-8">
+                <!-- Print-only Header Banner -->
+                <div class="hidden print:block bg-red-700 text-white text-center py-3 px-4 mb-6 rounded-lg">
+                    <h1 class="text-3xl font-black tracking-widest uppercase">MISSING PERSON</h1>
+                    <p class="text-sm font-semibold">PLEASE SHARE & REPORT ANY SIGHTINGS IMMEDIATELY</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-6">
+                    <!-- Portrait Image -->
+                    <div class="w-full sm:w-56 shrink-0">
+                        <img id="modal-photo" src="" alt="Missing Person Portrait" class="w-full h-64 sm:h-72 object-cover rounded-xl border border-slate-200 bg-slate-100">
+                        <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                            <div class="text-[10px] uppercase tracking-wider font-bold text-slate-500">Verified Police Ref</div>
+                            <div id="modal-police-ref" class="text-xs font-mono font-bold text-navy-900 mt-0.5">PULSE-882910</div>
+                        </div>
+                    </div>
+
+                    <!-- Biographical & Physical Details -->
+                    <div class="flex-grow">
+                        <h2 id="modal-name" class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Full Name</h2>
+                        <p id="modal-subtitle" class="text-sm font-medium text-slate-500 mt-1">Age • Gender • Missing Since Date</p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-5">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="text-[11px] text-slate-500 font-medium">Age</div>
+                                <div id="modal-age" class="text-sm font-bold text-navy-900">--</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="text-[11px] text-slate-500 font-medium">Height</div>
+                                <div id="modal-height" class="text-sm font-bold text-navy-900">--</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div class="text-[11px] text-slate-500 font-medium">Hair / Eyes</div>
+                                <div id="modal-hair-eyes" class="text-sm font-bold text-navy-900">--</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 text-sm">
+                            <div>
+                                <span class="font-bold text-navy-900 block text-xs uppercase tracking-wider mb-0.5">Last Seen Location</span>
+                                <p id="modal-location" class="text-slate-700 font-medium">--</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-navy-900 block text-xs uppercase tracking-wider mb-0.5">Clothing Last Worn</span>
+                                <p id="modal-clothing" class="text-slate-700">--</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-navy-900 block text-xs uppercase tracking-wider mb-0.5">Distinguishing Marks & Medical Info</span>
+                                <p id="modal-marks" class="text-slate-700">--</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-navy-900 block text-xs uppercase tracking-wider mb-0.5">Circumstances</span>
+                                <p id="modal-circumstances" class="text-slate-600 leading-relaxed">--</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Print-only Footer Callout -->
+                <div class="hidden print:block mt-8 pt-4 border-t-2 border-slate-900 text-center">
+                    <p class="font-bold text-base">IF SEEN, CALL EMERGENCY SERVICES (999 / 112) OR SAFE-RETURN HOTLINE: 1800 442 552</p>
+                    <p class="text-xs text-slate-600 mt-1">Quote Case ID: <span id="print-case-id"></span> • Verified by <span id="print-agency"></span></p>
+                </div>
+
+                <!-- Interactive Modal Footer Actions -->
+                <div class="mt-8 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                    <button onclick="copyShareLink()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Copy Case Link to Share</span>
+                    </button>
+                    <button id="modal-tip-btn" onclick="openTipForCurrentCase()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span>Submit a Sighting for This Person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 text-slate-400 border-t border-slate-800 mt-16 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2.5 text-white mb-3">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+                        <span class="font-display font-bold text-lg">SafeReturn Registry</span>
+                    </div>
+                    <p class="text-xs text-slate-400 max-w-md leading-relaxed">
+                        A dedicated public-interest portal designed to accelerate community awareness, streamline verified law enforcement alerts, and safeguard the privacy of located individuals.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold text-xs uppercase tracking-wider mb-3">Platform Navigation</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><button onclick="navigateTo('search')" class="hover:text-white transition">Search Active Cases</button></li>
+                        <li><button onclick="navigateTo('report')" class="hover:text-white transition">Register a Missing Person</button></li>
+                        <li><button onclick="navigateTo('tip')" class="hover:text-white transition">Submit Anonymous Sighting</button></li>
+                        <li><button onclick="navigateTo('resources')" class="hover:text-white transition">Family Support & Guides</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold text-xs uppercase tracking-wider mb-3">Governance & Privacy</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><button onclick="navigateTo('agency')" class="hover:text-white transition">Agency Moderation Portal</button></li>
+                        <li><span class="text-slate-500">GDPR Right-to-Be-Forgotten Compliant</span></li>
+                        <li><span class="text-slate-500">Mandatory Police Reference Gatekeeping</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-800/80 mt-8 pt-6 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
+                <span>&copy; 2026 SafeReturn Missing Persons Network. All rights reserved.</span>
+                <span>In an immediate emergency, always dial 999 / 112 / 911.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application State & Logic -->
+    <script>
+        // ==========================================
+        // 1. INITIAL MOCK DATA (IN-MEMORY STATE)
+        // ==========================================
+        const initialCases = [
+            {
+                id: 'SR-2026-841',
+                name: 'Aoife Brennan',
+                age: 15,
+                gender: 'Female',
+                height: "5'4\" (163 cm)",
+                hair: 'Brown',
+                eyes: 'Green',
+                priority: 'Amber Alert',
+                status: 'approved',
+                location: 'Lucan Village, Co. Dublin',
+                mapX: 64,
+                mapY: 46,
+                dateMissing: '2026-11-24',
+                clothing: 'Black puffer jacket, grey hoodie, dark leggings, white sneakers',
+                marks: 'Braces on upper teeth; carries a small navy canvas backpack.',
+                circumstances: 'Last seen leaving school grounds at 15:40. May be traveling toward Dublin City Centre via bus route C1/C2.',
+                policeAgency: 'An Garda Síochána - Lucan',
+                policeRef: 'PULSE-449201',
+                photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                id: 'SR-2026-839',
+                name: 'Arthur Pendelton',
+                age: 74,
+                gender: 'Male',
+                height: "5'10\" (178 cm)",
+                hair: 'Grey',
+                eyes: 'Blue',
+                priority: 'Urgent / Vulnerable',
+                status: 'approved',
+                location: 'Salthill Promenade, Galway',
+                mapX: 26,
+                mapY: 48,
+                dateMissing: '2026-11-25',
+                clothing: 'Beige trench coat, flat tweed cap, brown leather walking shoes',
+                marks: 'Lives with early-stage Alzheimer’s; wears a silver medical alert bracelet on right wrist.',
+                circumstances: 'Left residence for a morning walk along the promenade and did not return. May appear confused or disoriented.',
+                policeAgency: 'An Garda Síochána - Galway',
+                policeRef: 'PULSE-449812',
+                photo: 'https://images.unsplash.com/photo-1552058544-f2b08422138a?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                id: 'SR-2026-835',
+                name: 'Marcus Vance',
+                age: 29,
+                gender: 'Male',
+                height: "6'1\" (185 cm)",
+                hair: 'Black',
+                eyes: 'Brown',
+                priority: 'Active Investigation',
+                status: 'approved',
+                location: 'Patrick Street, Cork City',
+                mapX: 38,
+                mapY: 78,
+                dateMissing: '2026-11-21',
+                clothing: 'Olive green parka, dark denim jeans, brown hiking boots',
+                marks: 'Small geometric tattoo on left forearm; slight beard.',
+                circumstances: 'Failed to arrive at work on Friday morning. Phone last pinged near Cork Kent Train Station.',
+                policeAgency: 'An Garda Síochána - Anglesea St',
+                policeRef: 'PULSE-448109',
+                photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                id: 'SR-2026-830',
+                name: 'Elena Rostova',
+                age: 22,
+                gender: 'Female',
+                height: "5'6\" (168 cm)",
+                hair: 'Blonde',
+                eyes: 'Blue',
+                priority: 'Active Investigation',
+                status: 'approved',
+                location: 'O’Connell Street, Limerick',
+                mapX: 34,
+                mapY: 62,
+                dateMissing: '2026-11-19',
+                clothing: 'Red wool coat, black scarf, ankle boots',
+                marks: 'Speaks English and Ukrainian; wears round tortoiseshell glasses.',
+                circumstances: 'Last seen boarding a regional coach after visiting friends in Limerick city centre.',
+                policeAgency: 'An Garda Síochána - Henry St',
+                policeRef: 'PULSE-447550',
+                photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                id: 'SR-2026-827',
+                name: 'Declan Gallagher',
+                age: 41,
+                gender: 'Male',
+                height: "5'9\" (175 cm)",
+                hair: 'Red',
+                eyes: 'Hazel',
+                priority: 'Urgent / Vulnerable',
+                status: 'approved',
+                location: 'Howth Cliff Path, Co. Dublin',
+                mapX: 70,
+                mapY: 42,
+                dateMissing: '2026-11-23',
+                clothing: 'Bright blue waterproof shell jacket, black tracksuit bottoms',
+                marks: 'Requires daily prescription medication which was left at home.',
+                circumstances: 'Vehicle was found parked near Howth Summit car park at 18:00. Coast Guard and local volunteers assisting.',
+                policeAgency: 'An Garda Síochána - Howth',
+                policeRef: 'PULSE-449004',
+                photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80'
+            },
+            // Pending Verification Queue Items (Demonstrating Anti-Abuse Gatekeeping)
+            {
+                id: 'SR-2026-845',
+                name: 'Clara O’Sullivan',
+                age: 19,
+                gender: 'Female',
+                height: "5'5\" (165 cm)",
+                hair: 'Brown',
+                eyes: 'Brown',
+                priority: 'Active Investigation',
+                status: 'pending',
+                location: 'Drogheda, Co. Louth',
+                mapX: 65,
+                mapY: 32,
+                dateMissing: '2026-11-26',
+                clothing: 'Cream knit sweater, blue jeans',
+                marks: 'Nose stud on left nostril.',
+                circumstances: 'Did not return home after evening shift at local café.',
+                policeAgency: 'An Garda Síochána - Drogheda',
+                policeRef: 'PULSE-450112',
+                photo: 'https://placehold.co/400x480/e2e8f0/1e293b?text=Clara+O%27Sullivan'
+            },
+            {
+                id: 'SR-2026-846',
+                name: 'Thomas McBride',
+                age: 67,
+                gender: 'Male',
+                height: "5'11\" (180 cm)",
+                hair: 'Grey',
+                eyes: 'Blue',
+                priority: 'Urgent / Vulnerable',
+                status: 'pending',
+                location: 'Waterford Quays, Waterford',
+                mapX: 54,
+                mapY: 74,
+                dateMissing: '2026-11-26',
+                clothing: 'Navy fleece zip-up, grey trousers',
+                marks: 'Walks with a slight limp on left leg.',
+                circumstances: 'Last seen near bus terminal around 10:15 AM.',
+                policeAgency: 'An Garda Síochána - Waterford',
+                policeRef: 'PULSE-450198',
+                photo: 'https://placehold.co/400x480/e2e8f0/1e293b?text=Thomas+McBride'
+            }
+        ];
+
+        let cases = [...initialCases];
+        let tips = [
+            {
+                id: 'TIP-901',
+                caseId: 'SR-2026-841',
+                caseName: 'Aoife Brennan',
+                location: 'Liffey Valley Shopping Centre Bus Stop',
+                datetime: '2026-11-25 14:20',
+                details: 'Saw a girl matching her description wearing a black puffer jacket boarding inbound bus.',
+                contact: 'Anonymous'
+            }
+        ];
+        let resolvedCount = 142;
+        let currentModalCaseId = null;
+
+        // ==========================================
+        // 2. NAVIGATION & VIEW MANAGEMENT
+        // ==========================================
+        function navigateTo(viewName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Update active nav styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.classList.add('bg-slate-100', 'text-navy-900', 'font-semibold');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('bg-slate-100', 'text-navy-900', 'font-semibold');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (viewName === 'search') applyFilters();
+            if (viewName === 'tip') populateTipCaseDropdown();
+            if (viewName === 'agency') renderAgencyDashboard();
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 3. RENDERING CARDS & HOME VIEW
+        // ==========================================
+        function getPriorityBadgeHTML(priority) {
+            if (priority === 'Amber Alert') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-navy-950 uppercase tracking-wide"><i data-lucide="alert-octagon" class="w-3 h-3"></i> Amber Alert</span>`;
+            }
+            if (priority === 'Urgent / Vulnerable') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white uppercase tracking-wide"><i data-lucide="alert-circle" class="w-3 h-3"></i> Urgent / Vulnerable</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 uppercase tracking-wide">Active Case</span>`;
+        }
+
+        function createCaseCardHTML(person) {
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="relative h-56 bg-slate-100 overflow-hidden cursor-pointer" onclick="openCaseModal('${person.id}')">
+                        <img src="${person.photo}" alt="${person.name}" onerror="this.src='https://placehold.co/400x480/e2e8f0/1e293b?text=Photo+Unavailable'" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                        <div class="absolute top-3 left-3">
+                            ${getPriorityBadgeHTML(person.priority)}
+                        </div>
+                        <div class="absolute bottom-3 right-3 bg-navy-900/85 backdrop-blur-sm text-white text-[11px] font-mono px-2.5 py-1 rounded-lg">
+                            ${person.id}
+                        </div>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-display font-bold text-lg text-navy-900 cursor-pointer hover:text-blue-700" onclick="openCaseModal('${person.id}')">${person.name}</h3>
+                                <span class="text-xs font-semibold text-slate-500 shrink-0">Age ${person.age}</span>
+                            </div>
+                            <div class="mt-2 space-y-1.5 text-xs text-slate-600">
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-500 shrink-0"></i>
+                                    <span class="truncate"><strong>Last Seen:</strong> ${person.location}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                    <span><strong>Date:</strong> ${person.dateMissing}</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-3 line-clamp-2">${person.circumstances}</p>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+                            <button onclick="openCaseModal('${person.id}')" class="flex-grow py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition text-center">
+                                View Profile & Flyer
+                            </button>
+                            <button onclick="quickTipRedirect('${person.id}')" title="Submit a Tip" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHome() {
+            const approved = cases.filter(c => c.status === 'approved');
+            const urgent = approved.filter(c => c.priority === 'Amber Alert' || c.priority === 'Urgent / Vulnerable');
+            
+            document.getElementById('stat-active').textContent = approved.length;
+            document.getElementById('stat-urgent').textContent = urgent.length;
+            document.getElementById('stat-resolved').textContent = resolvedCount;
+
+            const urgentGrid = document.getElementById('home-urgent-grid');
+            urgentGrid.innerHTML = urgent.slice(0, 3).map(createCaseCardHTML).join('');
+            updatePendingBadge();
+            lucide.createIcons();
+        }
+
+        function updatePendingBadge() {
+            const pendingCount = cases.filter(c => c.status === 'pending').length;
+            const badge = document.getElementById('pending-badge');
+            badge.textContent = pendingCount;
+            badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+        }
+
+        // ==========================================
+        // 4. SEARCH & FILTERING + MAP VIEW
+        // ==========================================
+        function executeHeroSearch() {
+            const val = document.getElementById('hero-search-input').value;
+            document.getElementById('filter-keyword').value = val;
+            navigateTo('search');
+        }
+
+        function applyFilters() {
+            const keyword = document.getElementById('filter-keyword').value.toLowerCase().trim();
+            const status = document.getElementById('filter-status').value;
+            const gender = document.getElementById('filter-gender').value;
+            const ageGroup = document.getElementById('filter-age').value;
+            const hair = document.getElementById('filter-hair').value;
+
+            const filtered = cases.filter(c => {
+                if (c.status !== 'approved') return false;
+                if (keyword && !(
+                    c.name.toLowerCase().includes(keyword) ||
+                    c.location.toLowerCase().includes(keyword) ||
+                    c.id.toLowerCase().includes(keyword)
+                )) return false;
+                if (status !== 'all' && c.priority !== status) return false;
+                if (gender !== 'all' && c.gender !== gender) return false;
+                if (hair !== 'all' && c.hair !== hair) return false;
+                if (ageGroup === 'minor' && c.age >= 18) return false;
+                if (ageGroup === 'adult' && (c.age < 18 || c.age >= 65)) return false;
+                if (ageGroup === 'senior' && c.age < 65) return false;
+                return true;
+            });
+
+            document.getElementById('results-count').textContent = filtered.length;
+            const grid = document.getElementById('search-results-grid');
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                        <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+                        <h3 class="font-display font-bold text-slate-800">No Matching Active Cases</h3>
+                        <p class="text-xs text-slate-500 mt-1">Try broadening your filters or resetting search keywords.</p>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = filtered.map(createCaseCardHTML).join('');
+            }
+
+            renderMapPins(filtered);
+            lucide.createIcons();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-keyword').value = '';
+            document.getElementById('filter-status').value = 'all';
+            document.getElementById('filter-gender').value = 'all';
+            document.getElementById('filter-age').value = 'all';
+            document.getElementById('filter-hair').value = 'all';
+            applyFilters();
+        }
+
+        function setSearchDisplayMode(mode) {
+            const gridEl = document.getElementById('search-results-grid');
+            const mapEl = document.getElementById('search-results-map');
+            const btnGrid = document.getElementById('btn-view-grid');
+            const btnMap = document.getElementById('btn-view-map');
+
+            if (mode === 'grid') {
+                gridEl.classList.remove('hidden');
+                mapEl.classList.add('hidden');
+                btnGrid.classList.add('bg-white', 'text-navy-900', 'shadow-sm');
+                btnGrid.classList.remove('text-slate-600');
+                btnMap.classList.remove('bg-white', 'text-navy-900', 'shadow-sm');
+                btnMap.classList.add('text-slate-600');
+            } else {
+                gridEl.classList.add('hidden');
+                mapEl.classList.remove('hidden');
+                btnMap.classList.add('bg-white', 'text-navy-900', 'shadow-sm');
+                btnMap.classList.remove('text-slate-600');
+                btnGrid.classList.remove('bg-white', 'text-navy-900', 'shadow-sm');
+                btnGrid.classList.add('text-slate-600');
+            }
+        }
+
+        function renderMapPins(filteredCases) {
+            const layer = document.getElementById('map-pins-layer');
+            layer.innerHTML = filteredCases.map(c => {
+                const isUrgent = c.priority !== 'Active Investigation';
+                const pinColor = isUrgent ? 'bg-red-600 ring-red-300' : 'bg-blue-600 ring-blue-300';
+                return `
+                    <button onclick="openCaseModal('${c.id}')" style="left: ${c.mapX}%; top: ${c.mapY}%;" class="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none z-10 hover:z-20">
+                        <div class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[11px] font-bold shadow-lg mb-1 whitespace-nowrap opacity-90 group-hover:opacity-100 group-hover:scale-105 transition">
+                            ${c.name} (${c.age})
+                        </div>
+                        <span class="w-4 h-4 rounded-full ${pinColor} ring-4 shadow-md block"></span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function subscribeAlerts() {
+            const email = document.getElementById('alert-sub-email').value.trim();
+            if (!email) {
+                showToast('Please enter a valid email address.', 'error');
+                return;
+            }
+            document.getElementById('alert-sub-email').value = '';
+            showToast('Subscribed to regional missing person alerts.', 'success');
+        }
+
+        // ==========================================
+        // 5. CASE PROFILE MODAL & PRINTABLE POSTER
+        // ==========================================
+        function openCaseModal(caseId) {
+            const person = cases.find(c => c.id === caseId);
+            if (!person) return;
+            currentModalCaseId = person.id;
+
+            document.getElementById('modal-case-id').textContent = person.id;
+            document.getElementById('print-case-id').textContent = person.id;
+            document.getElementById('print-agency').textContent = person.policeAgency;
+            document.getElementById('modal-priority-badge').textContent = person.priority;
+            document.getElementById('modal-photo').src = person.photo;
+            document.getElementById('modal-police-ref').textContent = person.policeRef;
+            document.getElementById('modal-name').textContent = person.name;
+            document.getElementById('modal-subtitle').textContent = `${person.gender} • Missing Since ${person.dateMissing}`;
+            document.getElementById('modal-age').textContent = `${person.age} yrs`;
+            document.getElementById('modal-height').textContent = person.height;
+            document.getElementById('modal-hair-eyes').textContent = `${person.hair} / ${person.eyes || 'N/A'}`;
+            document.getElementById('modal-location').textContent = person.location;
+            document.getElementById('modal-clothing').textContent = person.clothing;
+            document.getElementById('modal-marks').textContent = person.marks || 'None reported';
+            document.getElementById('modal-circumstances').textContent = person.circumstances;
+
+            document.getElementById('case-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCaseModal() {
+            document.getElementById('case-modal').classList.add('hidden');
+        }
+
+        function openTipForCurrentCase() {
+            const id = currentModalCaseId;
+            closeCaseModal();
+            quickTipRedirect(id);
+        }
+
+        function quickTipRedirect(caseId) {
+            navigateTo('tip');
+            populateTipCaseDropdown();
+            document.getElementById('tip-case-select').value = caseId;
+        }
+
+        function copyShareLink() {
+            const shareText = `URGENT MISSING PERSON ALERT (${currentModalCaseId}) - View verified details & submit sightings on SafeReturn Registry.`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Case alert summary copied to clipboard for sharing.', 'success');
+        }
+
+        // ==========================================
+        // 6. MULTI-STEP REGISTRATION WIZARD
+        // ==========================================
+        function goToReportStep(stepNum) {
+            // Basic step validation before moving forward
+            if (stepNum === 2) {
+                if (!document.getElementById('rep-agency').value.trim() || !document.getElementById('rep-police-id').value.trim()) {
+                    showToast('Please enter the Police Agency and Official Case ID.', 'error');
+                    return;
+                }
+            }
+            if (stepNum === 3) {
+                if (!document.getElementById('rep-person-name').value.trim() || !document.getElementById('rep-age').value) {
+                    showToast('Please provide the missing person’s name and age.', 'error');
+                    return;
+                }
+            }
+            if (stepNum === 4) {
+                if (!document.getElementById('rep-location').value.trim() || !document.getElementById('rep-date').value) {
+                    showToast('Please enter the last-seen location and date.', 'error');
+                    return;
+                }
+                populateReviewSummary();
+            }
+
+            document.querySelectorAll('.form-step').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`form-step-${stepNum}`).classList.remove('hidden');
+
+            // Update indicators
+            for (let i = 1; i <= 4; i++) {
+                const ind = document.getElementById(`step-ind-${i}`);
+                const circle = ind.querySelector('div');
+                if (i <= stepNum) {
+                    ind.classList.remove('opacity-50');
+                    circle.classList.replace('bg-slate-200', 'bg-navy-900');
+                    circle.classList.replace('text-slate-700', 'text-white');
+                } else {
+                    ind.classList.add('opacity-50');
+                    circle.classList.replace('bg-navy-900', 'bg-slate-200');
+                    circle.classList.replace('text-white', 'text-slate-700');
+                }
+            }
+        }
+
+        function populateReviewSummary() {
+            const name = document.getElementById('rep-person-name').value;
+            const age = document.getElementById('rep-age').value;
+            const loc = document.getElementById('rep-location').value;
+            const date = document.getElementById('rep-date').value;
+            const police = `${document.getElementById('rep-agency').value} (${document.getElementById('rep-police-id').value})`;
+            const priority = document.getElementById('rep-priority').value;
+
+            document.getElementById('review-summary-box').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div><span class="text-slate-500">Missing Person:</span> <strong>${name} (Age ${age})</strong></div>
+                    <div><span class="text-slate-500">Classification:</span> <strong>${priority}</strong></div>
+                    <div><span class="text-slate-500">Last Seen:</span> <strong>${loc} on ${date}</strong></div>
+                    <div><span class="text-slate-500">Police Ref:</span> <strong>${police}</strong></div>
+                </div>
+            `;
+        }
+
+        function submitMissingReport(e) {
+            e.preventDefault();
+            const newId = `SR-2026-${Math.floor(850 + Math.random() * 140)}`;
+            const photoUrl = document.getElementById('rep-photo').value.trim() || 
+                `https://placehold.co/400x480/e2e8f0/1e293b?text=${encodeURIComponent(document.getElementById('rep-person-name').value)}`;
+
+            const newCase = {
+                id: newId,
+                name: document.getElementById('rep-person-name').value.trim(),
+                age: parseInt(document.getElementById('rep-age').value, 10),
+                gender: document.getElementById('rep-gender').value,
+                height: document.getElementById('rep-height').value.trim(),
+                hair: document.getElementById('rep-hair').value,
+                eyes: document.getElementById('rep-eyes').value.trim() || 'Not specified',
+                priority: document.getElementById('rep-priority').value,
+                status: 'pending', // Enters agency moderation queue first
+                location: document.getElementById('rep-location').value.trim(),
+                mapX: Math.floor(25 + Math.random() * 45),
+                mapY: Math.floor(25 + Math.random() * 50),
+                dateMissing: document.getElementById('rep-date').value,
+                clothing: document.getElementById('rep-clothing').value.trim(),
+                marks: document.getElementById('rep-marks').value.trim(),
+                circumstances: document.getElementById('rep-circumstances').value.trim(),
+                policeAgency: document.getElementById('rep-agency').value.trim(),
+                policeRef: document.getElementById('rep-police-id').value.trim(),
+                photo: photoUrl
+            };
+
+            cases.unshift(newCase);
+            document.getElementById('missing-report-form').reset();
+            goToReportStep(1);
+            updatePendingBadge();
+            showToast(`Case ${newId} submitted to Agency Verification Queue!`, 'success');
+            navigateTo('agency');
+        }
+
+        // ==========================================
+        // 7. ANONYMOUS TIP SUBMISSION
+        // ==========================================
+        function populateTipCaseDropdown() {
+            const select = document.getElementById('tip-case-select');
+            const approved = cases.filter(c => c.status === 'approved');
+            select.innerHTML = approved.map(c => 
+                `<option value="${c.id}">${c.id} — ${c.name} (Last seen: ${c.location})</option>`
+            ).join('');
+        }
+
+        function submitTip(e) {
+            e.preventDefault();
+            const caseId = document.getElementById('tip-case-select').value;
+            const relatedCase = cases.find(c => c.id === caseId);
+
+            const newTip = {
+                id: `TIP-${Math.floor(902 + Math.random() * 95)}`,
+                caseId: caseId,
+                caseName: relatedCase ? relatedCase.name : 'Unknown Case',
+                location: document.getElementById('tip-location').value.trim(),
+                datetime: document.getElementById('tip-datetime').value.replace('T', ' '),
+                details: document.getElementById('tip-details').value.trim(),
+                contact: document.getElementById('tip-contact').value.trim() || 'Anonymous'
+            };
+
+            tips.unshift(newTip);
+            document.getElementById('tip-submission-form').reset();
+            showToast('Sighting tip encrypted and routed to investigating officers.', 'success');
+            navigateTo('home');
+        }
+
+        // ==========================================
+        // 8. AGENCY MODERATION & VERIFICATION DESK
+        // ==========================================
+        function renderAgencyDashboard() {
+            const pending = cases.filter(c => c.status === 'pending');
+            const approved = cases.filter(c => c.status === 'approved');
+
+            document.getElementById('queue-count').textContent = pending.length;
+            document.getElementById('tips-count').textContent = tips.length;
+
+            // Pending List
+            const pendingEl = document.getElementById('agency-pending-list');
+            if (pending.length === 0) {
+                pendingEl.innerHTML = `<div class="p-6 text-sm text-slate-500 text-center">No cases currently awaiting police reference verification.</div>`;
+            } else {
+                pendingEl.innerHTML = pending.map(c => `
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-xs font-bold bg-slate-100 px-2 py-0.5 rounded">${c.id}</span>
+                                <span class="font-bold text-navy-900">${c.name} (Age ${c.age})</span>
+                                <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">${c.priority}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">
+                                <strong>Police Verification:</strong> ${c.policeAgency} • Ref: <span class="font-mono font-bold text-blue-700">${c.policeRef}</span>
+                            </p>
+                            <p class="text-xs text-slate-500 mt-0.5">Last seen: ${c.location} (${c.dateMissing})</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="approveCase('${c.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5">
+                                <i data-lucide="check" class="w-4 h-4"></i> Verify & Publish
+                            </button>
+                            <button onclick="rejectCase('${c.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 text-xs font-semibold transition">
+                                Reject
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Tips List
+            const tipsEl = document.getElementById('agency-tips-list');
+            tipsEl.innerHTML = tips.map(t => `
+                <div class="p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-bold text-navy-900">${t.id} • Regarding: ${t.caseName} (${t.caseId})</span>
+                        <span class="text-xs text-slate-500">${t.datetime}</span>
+                    </div>
+                    <p class="text-xs text-slate-700"><strong>Location:</strong> ${t.location}</p>
+                    <p class="text-xs text-slate-600 mt-1">${t.details}</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Source Contact: ${t.contact}</p>
+                </div>
+            `).join('');
+
+            // Active Cases Management (Mark Found & Purge Public Data)
+            const activeEl = document.getElementById('agency-active-list');
+            activeEl.innerHTML = approved.map(c => `
+                <div class="p-4 px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <img src="${c.photo}" class="w-10 h-10 rounded-lg object-cover bg-slate-100">
+                        <div>
+                            <div class="text-sm font-bold text-navy-900">${c.name} <span class="text-xs font-mono font-normal text-slate-500">(${c.id})</span></div>
+                            <div class="text-xs text-slate-500">${c.location} • ${c.priority}</div>
+                        </div>
+                    </div>
+                    <button onclick="resolveAndArchiveCase('${c.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5 self-start sm:self-auto">
+                        <i data-lucide="user-check" class="w-4 h-4"></i> Mark Located & Purge Public Profile
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function approveCase(id) {
+            const target = cases.find(c => c.id === id);
+            if (target) {
+                target.status = 'approved';
+                renderAgencyDashboard();
+                renderHome();
+                showToast(`Case ${id} verified and published to public search.`, 'success');
+            }
+        }
+
+        function rejectCase(id) {
+            cases = cases.filter(c => c.id !== id);
+            renderAgencyDashboard();
+            updatePendingBadge();
+            showToast(`Unverified submission ${id} removed from queue.`, 'info');
+        }
+
+        function resolveAndArchiveCase(id) {
+            cases = cases.filter(c => c.id !== id);
+            resolvedCount++;
+            renderAgencyDashboard();
+            renderHome();
+            showToast(`Case ${id} marked SAFE & LOCATED. Personal data scrubbed from public registry.`, 'success');
+        }
+
+        // ==========================================
+        // 9. TOAST NOTIFICATION SYSTEM
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-red-900 text-white border-red-700',
+                info: 'bg-navy-900 text-white border-slate-700'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            renderHome();
+            applyFilters();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
